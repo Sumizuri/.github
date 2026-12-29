@@ -1,0 +1,27 @@
+name: Hide links
+
+# Hides links in issues and their comments. The other repos call this one, so the rules sit in one place, in scripts/hide-links.js.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  hide:
+    name: Hide links
+    # The comments of a pull request come as comments of an issue too, and are left alone.
+    if: ${{ !github.event.issue.pull_request }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: Sumizuri/.github
+          ref: main
+          persist-credentials: false
+      # The text is only read from the event, never put into a command.
+      - uses: actions/github-script@v9
+        with:
+          script: await require("./scripts/hide-links.js").run({ github, core, context })
